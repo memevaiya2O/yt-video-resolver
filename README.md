@@ -1,13 +1,12 @@
 # yt video resolver
 
-This is the complete Vercel-ready project. The root URL serves the developer documentation from `index.html`; the FastAPI engine is exported from the supported root entrypoint `app.py`.
+Vercel-ready FastAPI REST API for authorized YouTube metadata and media operations.
 
 ## Project structure
 
-- `index.html` — developer documentation shown at the deployment root
-- `app.py` — complete FastAPI YouTube metadata/media resolver engine
+- `app.py` — FastAPI YouTube metadata/media resolver engine and API entrypoint
 - `requirements.txt` — Python dependencies
-- `app.py` — Vercel-supported FastAPI entrypoint
+- `vercel.json` — Vercel deployment configuration
 
 ## API routes
 
@@ -23,6 +22,6 @@ GET /api/media/stream?url=DIRECT_MEDIA_URL
 
 ## Deploy to Vercel
 
-Import this repository as a Vercel project. No build command or output directory is required. Vercel detects FastAPI from the root `app.py` and serves `index.html` at `/`. The `/api/*` paths and root documentation page are handled by the same FastAPI function.
+Import this repository as a Vercel project. The API is available under `/api/*`; no developer documentation page is included.
 
 Use only media you are authorized to access or download. YouTube direct media URLs are temporary and may expire.

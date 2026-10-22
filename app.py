@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import uuid
 from datetime import timedelta
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
 from typing import AsyncIterator
 from urllib.parse import quote, urlparse
 
@@ -48,7 +48,6 @@ MEDIA_EXTENSIONS = {
 }
 YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "www.youtu.be"}
 TRACKING_EVENTS: list[dict] = []
-DOCS_INDEX = Path(__file__).with_name("index.html")
 try:
     import yt_dlp
 except ImportError:
@@ -685,14 +684,6 @@ async def open_video(url: str = Query(min_length=1), formatId: str = Query(min_l
 @app.get("/api/healthz")
 async def healthz() -> dict[str, str]:
     return {"status": "ok"}
-
-
-@app.get("/", response_class=HTMLResponse, include_in_schema=False)
-async def developer_docs() -> HTMLResponse:
-    """Keep the deployment root on the developer documentation page."""
-    if not DOCS_INDEX.is_file():
-        raise HTTPException(status_code=500, detail="Developer documentation file is missing.")
-    return HTMLResponse(DOCS_INDEX.read_text(encoding="utf-8"))
 
 
 @app.get("/api/media/inspect", response_model=MediaInspection)
