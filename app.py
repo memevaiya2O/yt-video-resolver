@@ -24,9 +24,12 @@ from pydantic import BaseModel, Field
 
 
 app = FastAPI(
-    title="Authorized Media Proxy API",
-    description="A restricted proxy for media the caller is allowed to access.",
+    title="yt video resolver API",
+    description="A restricted REST API for authorized media access.",
     version="1.0.0",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
 app.add_middleware(
     CORSMiddleware,
@@ -679,6 +682,16 @@ async def open_video(url: str = Query(min_length=1), formatId: str = Query(min_l
 <body><main><h1>{title}</h1><video id="player" controls autoplay playsinline poster="{thumbnail}" src="{signed_url}"></video>
 <div class="actions"><button id="download" type="button">Download video</button><button id="capture" type="button">Save playback</button><button onclick="navigator.clipboard.writeText(location.href)">Copy page URL</button></div>
 <div id="notice" class="muted">Download uses Vercel proxy. Save playback records the video currently playing in this browser.</div></main><script>const p=document.getElementById('player'),d=document.getElementById('download'),c=document.getElementById('capture'),n=document.getElementById('notice');p.addEventListener('error',()=>{{n.textContent='Playback link expired. Refresh this page for a fresh video link.';}});d.addEventListener('click',async()=>{{d.disabled=true;d.textContent='Saving…';try{{const r=await fetch('{download_url}&download=1');if(!r.ok)throw Error('proxy failed');const b=await r.blob();const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='video.mp4';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);n.textContent='Video saved from the Vercel proxy.';}}catch(_e){{n.textContent='Vercel proxy could not fetch the video. Try Save playback or the native player menu.';}}finally{{d.disabled=false;d.textContent='Download video';}}}});c.addEventListener('click',()=>{{if(!p.captureStream||!window.MediaRecorder){{n.textContent='This browser does not support playback capture.';return;}}c.disabled=true;c.textContent='Recording…';const chunks=[],rec=new MediaRecorder(p.captureStream(),{{mimeType:'video/webm'}});rec.ondataavailable=e=>{{if(e.data.size)chunks.push(e.data);}};rec.onstop=()=>{{const b=new Blob(chunks,{{type:'video/webm'}}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='playback.webm';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);c.disabled=false;c.textContent='Save playback';n.textContent='Playback capture saved.';}};rec.start();p.play().catch(()=>{{}});p.addEventListener('ended',()=>rec.state==='recording'&&rec.stop(),{{once:true}});n.textContent='Recording playback in real time…';}});</script></body></html>""")
+
+
+@app.get("/", include_in_schema=False)
+async def api_root() -> dict[str, object]:
+    return {
+        "name": "yt video resolver API",
+        "status": "ok",
+        "message": "REST API is running.",
+        "health": "/api/healthz",
+    }
 
 
 @app.get("/api/healthz")
